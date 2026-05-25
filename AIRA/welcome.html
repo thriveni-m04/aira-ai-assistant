@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome to AIRA</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+    <style>
+      :root {
+        --primary: #4a6bff;
+        --primary-light: #7b68ee;
+        --secondary: #f72585;
+        --dark: #121212;
+        --darker: #0a0a0a;
+        --darkest: #050505;
+        --light: #e0e0e0;
+        --lighter: #f5f5f5;
+        --gray: #2a2a2a;
+        --mouse-x: 50%;
+        --mouse-y: 50%;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: var(--darkest);
+        color: var(--lighter);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* Mouse-following spotlight */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at var(--mouse-x) var(--mouse-y),
+          rgba(74, 107, 255, 0.15) 0%,
+          rgba(0, 0, 0, 0.95) 70%
+        );
+        pointer-events: none;
+        z-index: -1;
+        transition: background 0.2s ease-out;
+      }
+
+      #particles-js {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1; /* Behind all content */
+      }
+
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .logo-container {
+        margin-bottom: 2rem;
+        animation: fadeInDown 1s ease-out 0.5s both;
+      }
+
+      .logo {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+        box-shadow: 0 10px 30px rgba(74, 107, 255, 0.3);
+      }
+
+      .logo i {
+        font-size: 3.5rem;
+        color: white;
+      }
+
+      .title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        background: linear-gradient(to right, var(--primary), var(--lighter));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        line-height: 1.2;
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+        animation: titleEntrance 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.8s
+          forwards;
+        text-shadow: 0 4px 15px rgba(74, 107, 255, 0.3);
+        position: relative;
+      }
+
+      .title::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+        border-radius: 2px;
+        opacity: 0;
+        animation: lineExpand 0.8s ease-out 1.5s forwards;
+      }
+
+      .tagline {
+        font-size: 1.5rem;
+        font-weight: 300;
+        color: var(--light);
+        margin-bottom: 3rem;
+        max-width: 600px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.8s ease-out 1.2s forwards;
+        position: relative;
+      }
+
+      .tagline::before,
+      .tagline::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 30px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+        opacity: 0;
+        animation: fadeIn 0.5s ease-out 1.8s forwards;
+      }
+
+      .tagline::before {
+        left: -40px;
+      }
+
+      .tagline::after {
+        right: -40px;
+      }
+
+      .cta-buttons {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 2rem;
+        animation: fadeInUp 1s ease-out 1.5s both;
+      }
+
+      .btn {
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      .btn-primary {
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 4px 15px rgba(74, 107, 255, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(74, 107, 255, 0.6);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--light);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 4rem;
+        max-width: 1000px;
+        animation: fadeIn 2s ease-out 2s both;
+      }
+
+      .feature-card {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 15px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+
+      .feature-card:nth-child(1) {
+        animation-delay: 2.2s;
+      }
+      .feature-card:nth-child(2) {
+        animation-delay: 2.4s;
+      }
+      .feature-card:nth-child(3) {
+        animation-delay: 2.6s;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-10px);
+        background: rgba(74, 107, 255, 0.05);
+        border-color: rgba(74, 107, 255, 0.2);
+      }
+
+      .feature-icon {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+      }
+
+      .feature-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-desc {
+        font-size: 0.9rem;
+        color: var(--light);
+        opacity: 0.7;
+      }
+
+      /* Custom cursor */
+      .custom-cursor {
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: rgba(74, 107, 255, 0.5);
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+        mix-blend-mode: screen;
+        transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease;
+      }
+
+      .custom-cursor-follower {
+        position: fixed;
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(74, 107, 255, 0.3);
+        border-radius: 50%;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        z-index: 9998;
+        transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes titleEntrance {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes lineExpand {
+        from {
+          width: 0;
+          opacity: 0;
+        }
+        to {
+          width: 100px;
+          opacity: 1;
+        }
+      }
+
+      /* Audio controls */
+      .audio-controls {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        gap: 10px;
+        z-index: 1000;
+      }
+
+      .audio-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(74, 107, 255, 0.7);
+        color: white;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .audio-btn:hover {
+        background: var(--primary);
+        transform: scale(1.1);
+      }
+
+      #voiceoverText {
+        position: absolute;
+        opacity: 0;
+      }
+
+      /* Loading screen */
+      .loading-screen {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        flex-direction: column;
+        color: white;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .loading-animation {
+        display: flex;
+        gap: 10px;
+      }
+
+      .loading-dot {
+        width: 15px;
+        height: 15px;
+        background: var(--primary);
+        border-radius: 50%;
+        animation: bounce 1.5s infinite ease-in-out;
+      }
+
+      .loading-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .loading-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+        }
+        40% {
+          transform: scale(1);
+        }
+      }
+
+      .loading-text {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        animation: fadeInOut 2s infinite;
+      }
+
+      @keyframes fadeInOut {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .title {
+          font-size: 2.5rem;
+        }
+
+        .tagline {
+          font-size: 1.2rem;
+        }
+
+        .tagline::before,
+        .tagline::after {
+          width: 20px;
+        }
+
+        .tagline::before {
+          left: -30px;
+        }
+
+        .tagline::after {
+          right: -30px;
+        }
+
+        .cta-buttons {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Particle Background -->
+    <div id="particles-js"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-animation">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+      <div class="loading-text">Loading, please wait...</div>
+    </div>
+
+    <div class="custom-cursor"></div>
+    <div class="custom-cursor-follower"></div>
+
+    <div class="main-content">
+      <div class="logo-container">
+        <div class="logo">
+          <i class="fas fa-robot"></i>
+        </div>
+      </div>
+
+      <h1 class="title">WELCOME TO AIRA</h1>
+      <p class="tagline">
+        Your intelligent assistant for scheduling, reminders, and getting things
+        done
+      </p>
+
+      <div class="cta-buttons">
+        <a href="aira_frontend.html" class="btn btn-primary link-with-loading">
+          <i class="fas fa-rocket"></i> Get Started
+        </a>
+        <a href="#learn-more" class="btn btn-secondary">
+          <i class="fas fa-book-open"></i> Learn More
+        </a>
+      </div>
+
+      <div class="features-grid" id="features">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h3 class="feature-title">Smart AI</h3>
+          <p class="feature-desc">
+            24/7 assistance from our intelligent AI companion.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <h3 class="feature-title">Scheduling</h3>
+          <p class="feature-desc">
+            Never miss an appointment with smart scheduling.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h3 class="feature-title">Quick Actions</h3>
+          <p class="feature-desc">
+            Get things done faster with voice commands.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <audio id="backgroundMusic" loop>
+      <source
+        src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+
+    <audio id="voiceover">
+      <source
+        src="https://assets.mixkit.co/voice/preview/mixkit-man-announcing-1045.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+
+    <div id="voiceoverText">WELCOME TO AIRA your intelligent assistant</div>
+
+    <div class="audio-controls">
+      <button class="audio-btn" id="musicToggle">
+        <i class="fas fa-music"></i>
+      </button>
+      <button class="audio-btn" id="voiceoverToggle">
+        <i class="fas fa-volume-up"></i>
+      </button>
+    </div>
+
+    <script>
+      // Mouse-following spotlight
+      document.addEventListener("mousemove", function (e) {
+        // Update CSS variables for spotlight
+        document.documentElement.style.setProperty(
+          "--mouse-x",
+          e.clientX + "px"
+        );
+        document.documentElement.style.setProperty(
+          "--mouse-y",
+          e.clientY + "px"
+        );
+
+        // Update custom cursor position
+        const cursor = document.querySelector(".custom-cursor");
+        const follower = document.querySelector(".custom-cursor-follower");
+
+        cursor.style.left = e.clientX + "px";
+        cursor.style.top = e.clientY + "px";
+
+        // Follower cursor with delay
+        setTimeout(() => {
+          follower.style.left = e.clientX + "px";
+          follower.style.top = e.clientY + "px";
+        }, 100);
+
+        // Cursor effects on interactive elements
+        const interactiveElements = document.querySelectorAll(
+          "a, button, .feature-card"
+        );
+        interactiveElements.forEach((el) => {
+          el.addEventListener("mouseenter", () => {
+            cursor.style.width = "30px";
+            cursor.style.height = "30px";
+            follower.style.width = "60px";
+            follower.style.height = "60px";
+            follower.style.borderColor = "rgba(74, 107, 255, 0.6)";
+          });
+
+          el.addEventListener("mouseleave", () => {
+            cursor.style.width = "20px";
+            cursor.style.height = "20px";
+            follower.style.width = "40px";
+            follower.style.height = "40px";
+            follower.style.borderColor = "rgba(74, 107, 255, 0.3)";
+          });
+        });
+      });
+
+      // Hide default cursor and show custom cursor
+      document.addEventListener("DOMContentLoaded", () => {
+        const cursor = document.querySelector(".custom-cursor");
+        const follower = document.querySelector(".custom-cursor-follower");
+
+        // Initial hide
+        cursor.style.opacity = "0";
+        follower.style.opacity = "0";
+
+        // Show after delay
+        setTimeout(() => {
+          cursor.style.transition = "opacity 0.5s ease";
+          follower.style.transition = "opacity 0.5s ease";
+          cursor.style.opacity = "1";
+          follower.style.opacity = "1";
+        }, 1000);
+      });
+
+      // Audio controls
+      document.addEventListener("DOMContentLoaded", function () {
+        const bgMusic = document.getElementById("backgroundMusic");
+        const voiceover = document.getElementById("voiceover");
+        const musicBtn = document.getElementById("musicToggle");
+        const voiceBtn = document.getElementById("voiceoverToggle");
+
+        // Set initial volume
+        bgMusic.volume = 0.3;
+        voiceover.volume = 0.7;
+
+        // Background music toggle
+        musicBtn.addEventListener("click", function () {
+          if (bgMusic.paused) {
+            bgMusic.play();
+            this.innerHTML = '<i class="fas fa-music"></i>';
+          } else {
+            bgMusic.pause();
+            this.innerHTML = '<i class="fas fa-music-slash"></i>';
+          }
+        });
+
+        // Voiceover toggle
+        voiceBtn.addEventListener("click", function () {
+          if (voiceover.paused) {
+            voiceover.play();
+            this.innerHTML = '<i class="fas fa-volume-up"></i>';
+          } else {
+            voiceover.pause();
+            this.innerHTML = '<i class="fas fa-volume-mute"></i>';
+          }
+        });
+
+        // Auto-play voiceover when page loads (with user interaction)
+        document.body.addEventListener("click", function initAudio() {
+          // Speak the welcome message using SpeechSynthesis API
+          const speech = new SpeechSynthesisUtterance();
+          speech.text = document.getElementById("voiceoverText").textContent;
+          speech.volume = 1;
+          speech.rate = 0.9;
+          speech.pitch = 1;
+
+          // Filter for male voices
+          const voices = window.speechSynthesis.getVoices();
+          const maleVoice = voices.find(
+            (voice) =>
+              voice.name.includes("Male") ||
+              voice.lang.includes("en-US") ||
+              voice.lang.includes("en-GB")
+          );
+
+          if (maleVoice) speech.voice = maleVoice;
+
+          // Play after a short delay
+          setTimeout(() => {
+            window.speechSynthesis.speak(speech);
+          }, 1000);
+
+          // Remove the event listener after first interaction
+          document.body.removeEventListener("click", initAudio);
+        });
+
+        // Loading screen functionality
+        const loadingScreen = document.getElementById("loadingScreen");
+        const linksWithLoading =
+          document.querySelectorAll(".link-with-loading");
+
+        linksWithLoading.forEach((link) => {
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            loadingScreen.style.display = "flex";
+            setTimeout(() => {
+              window.location.href = link.href;
+            }, 1000); // Simulate loading delay
+          });
+        });
+
+        // Initialize tsParticles
+        tsParticles.load("particles-js", {
+          particles: {
+            number: {
+              value: 80,
+              density: {
+                enable: true,
+                value_area: 800,
+              },
+            },
+            color: {
+              value: ["#4a6bff", "#f72585", "#7b68ee"],
+            },
+            shape: {
+              type: "circle",
+            },
+            opacity: {
+              value: 0.5,
+              random: true,
+            },
+            size: {
+              value: 5,
+              random: true,
+            },
+            move: {
+              enable: true,
+              speed: 2,
+              direction: "none",
+              random: false,
+              straight: false,
+              out_mode: "out",
+              bounce: false,
+            },
+          },
+          interactivity: {
+            detect_on: "canvas",
+            events: {
+              onhover: {
+                enable: true,
+                mode: "repulse",
+              },
+              onclick: {
+                enable: true,
+                mode: "push",
+              },
+            },
+            modes: {
+              repulse: {
+                distance: 100,
+                duration: 0.4,
+              },
+              push: {
+                particles_nb: 4,
+              },
+            },
+          },
+          retina_detect: true,
+        });
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const voiceBtn = document.getElementById("voiceBtn");
+        const sendBtn = document.getElementById("sendBtn");
+        const textInput = document.getElementById("textInput");
+        const chatContainer = document.getElementById("chatContainer");
+
+        async function processSpeech(command) {
+          addMessage(command, "user");
+
+          if (command.toLowerCase().includes("take a screenshot")) {
+            const response = await fetch(
+              "http://localhost:5000/api/screenshot",
+              {
+                method: "POST",
+              }
+            );
+            const data = await response.json();
+            addMessage(data.response, "ai");
+          } else if (command.toLowerCase().includes("start screen recording")) {
+            const response = await fetch(
+              "http://localhost:5000/api/start_recording",
+              {
+                method: "POST",
+              }
+            );
+            const data = await response.json();
+            addMessage(data.response, "ai");
+          } else if (command.toLowerCase().includes("stop screen recording")) {
+            const response = await fetch(
+              "http://localhost:5000/api/stop_recording",
+              {
+                method: "POST",
+              }
+            );
+            const data = await response.json();
+            addMessage(data.response, "ai");
+          } else {
+            // Handle other commands
+            const response = await fetch(
+              "http://localhost:5000/api/process_command",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ command: command }),
+              }
+            );
+            const data = await response.json();
+            addMessage(data.response, "ai");
+          }
+        }
+
+        function addMessage(text, sender) {
+          const messageDiv = document.createElement("div");
+          messageDiv.classList.add("message");
+          messageDiv.classList.add(
+            sender === "user" ? "user-message" : "ai-message"
+          );
+          messageDiv.textContent = text;
+          chatContainer.appendChild(messageDiv);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+      });
+    </script>
+  </body>
+</html>

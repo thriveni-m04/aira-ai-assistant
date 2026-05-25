@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIRA - Premium AI Assistant</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #8a2be2;
+        --secondary: #ff00ff;
+        --accent: #00ffff;
+        --dark: #0f0f1a;
+        --light: #f0f0ff;
+        --glass: rgba(255, 255, 255, 0.1);
+        --theme-gradient: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--secondary)
+        );
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      body {
+        background: var(--dark);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--light);
+        overflow: hidden;
+      }
+
+      /* Animated Background */
+      .bg-particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+      }
+
+      .particle {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+        opacity: 0.3;
+        animation: float 15s infinite linear;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translate(0, 0) scale(0.5);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.3;
+        }
+        90% {
+          opacity: 0.3;
+        }
+        100% {
+          transform: translate(100px, -100vh) scale(1.5);
+          opacity: 0;
+        }
+      }
+
+      .container {
+        width: 90%;
+        max-width: 450px;
+        height: 80vh;
+        max-height: 800px;
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 12px 40px rgba(138, 43, 226, 0.3);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: all 0.3s;
+      }
+
+      .container.listening {
+        transform: scale(0.95);
+        filter: brightness(0.7);
+      }
+
+      .header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo h1 {
+        font-size: 1.5rem;
+        background: linear-gradient(to right, #fff, var(--accent));
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--theme-gradient);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 0 20px var(--primary);
+        animation: pulse 2s infinite alternate;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 10px var(--primary);
+        }
+        100% {
+          transform: scale(1.05);
+          box-shadow: 0 0 30px var(--secondary);
+        }
+      }
+
+      .chat-container {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .message {
+        max-width: 80%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-message {
+        align-self: flex-end;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--dark);
+      }
+
+      .ai-message {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(5px);
+      }
+
+      .input-container {
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .voice-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--theme-gradient);
+        border: none;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        z-index: 2;
+      }
+
+      .voice-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px var(--secondary);
+      }
+
+      .voice-btn.listening {
+        animation: pulse 1s infinite, colorshift 4s infinite;
+      }
+
+      @keyframes colorshift {
+        0% {
+          filter: hue-rotate(0deg);
+        }
+        100% {
+          filter: hue-rotate(360deg);
+        }
+      }
+
+      .send-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--theme-gradient);
+        border: none;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .send-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px var(--secondary);
+      }
+
+      #textInput {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--light);
+        resize: none;
+        outline: none;
+        font-size: 1rem;
+      }
+
+      .suggestions {
+        padding: 0 20px 15px;
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .suggestions::-webkit-scrollbar {
+        display: none;
+      }
+
+      .suggestion-chip {
+        padding: 8px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.3s;
+      }
+
+      .suggestion-chip:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      /* Listening Overlay */
+      .listening-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 15, 26, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+
+      .listening-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .listening-circle {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(138, 43, 226, 0.2) 0%,
+          rgba(138, 43, 226, 0) 70%
+        );
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        animation: pulseCircle 2s infinite;
+      }
+
+      @keyframes pulseCircle {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .listening-circle::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+      }
+
+      .mic-icon {
+        font-size: 3rem;
+        color: white;
+        z-index: 2;
+        animation: float 3s infinite ease-in-out;
+      }
+
+      .listening-text {
+        margin-top: 30px;
+        font-size: 1.2rem;
+        color: white;
+        animation: fadeInOut 2s infinite;
+      }
+
+      @keyframes fadeInOut {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Wave Visualization */
+      .wave-container {
+        position: absolute;
+        bottom: 120px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+
+      .wave {
+        display: flex;
+        align-items: flex-end;
+        height: 60px;
+        gap: 4px;
+      }
+
+      .wave-bar {
+        width: 6px;
+        background: var(--accent);
+        border-radius: 3px 3px 0 0;
+        transition: height 0.1s ease-out;
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          width: 100%;
+          height: 100vh;
+          border-radius: 0;
+        }
+
+        .listening-circle {
+          width: 180px;
+          height: 180px;
+        }
+
+        .listening-circle::after {
+          width: 160px;
+          height: 160px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <div class="container" id="mainContainer">
+      <div class="header">
+        <div class="logo">
+          <div class="logo-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h1>AIRA</h1>
+        </div>
+      </div>
+
+      <div class="chat-container" id="chatContainer">
+        <div class="message ai-message">
+          Hello! I'm AIRA. Tap the mic to speak.
+        </div>
+      </div>
+
+      <div class="suggestions">
+        <div class="suggestion-chip">Open notepad</div>
+        <div class="suggestion-chip">What time is it</div>
+        <div class="suggestion-chip">Search for AI</div>
+        <div class="suggestion-chip">Volume up</div>
+        <div class="suggestion-chip">Close chrome</div>
+      </div>
+
+      <div class="input-container">
+        <textarea
+          id="textInput"
+          placeholder="Type your message here..."
+          rows="1"
+        ></textarea>
+        <button id="sendBtn" class="send-btn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+        <button class="voice-btn" id="voiceBtn">
+          <i class="fas fa-microphone"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="listening-overlay" id="listeningOverlay">
+      <div class="wave-container">
+        <div class="wave" id="wave"></div>
+      </div>
+      <div class="listening-circle">
+        <i class="fas fa-microphone mic-icon"></i>
+      </div>
+      <div class="listening-text" id="listeningText">Listening...</div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const voiceBtn = document.getElementById("voiceBtn");
+        const sendBtn = document.getElementById("sendBtn"); // Get the send button
+        const listeningOverlay = document.getElementById("listeningOverlay");
+        const listeningText = document.getElementById("listeningText");
+        const chatContainer = document.getElementById("chatContainer");
+        const textInput = document.getElementById("textInput");
+        const suggestionChips = document.querySelectorAll(".suggestion-chip");
+
+        // Check for speech recognition support
+        const SpeechRecognition =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+          // Request microphone access once when the page loads
+          navigator.mediaDevices
+            .getUserMedia({ audio: true })
+            .then(() => {
+              console.log("Microphone access granted.");
+            })
+            .catch((error) => {
+              console.error("Microphone access denied:", error);
+              alert("Please allow microphone access to use voice commands.");
+            });
+
+          // Initialize SpeechRecognition instance
+          recognition = new SpeechRecognition();
+          recognition.continuous = false; // Stop after one command
+          recognition.interimResults = true; // Enable interim results for real-time typing
+          recognition.lang = "en-US";
+
+          // Toggle microphone on button click
+          voiceBtn.addEventListener("click", function () {
+            if (isListening) {
+              stopListening();
+            } else {
+              startListening();
+            }
+          });
+
+          // Add event listener to the send button
+          sendBtn.addEventListener("click", function () {
+            const command = textInput.value.trim(); // Get the text from the input field
+            if (command) {
+              // Add user message to chat
+              addMessage(command, "user");
+
+              // Process the command
+              processSpeech(command);
+
+              // Clear the input field
+              textInput.value = "";
+            }
+          });
+
+          function startListening() {
+            isListening = true;
+            listeningOverlay.classList.add("active");
+            listeningText.textContent = "Listening...";
+            recognition.start();
+
+            recognition.onresult = function (event) {
+              const transcript = Array.from(event.results)
+                .map((result) => result[0].transcript)
+                .join("");
+
+              // Display the recognized text in the input field in real-time
+              textInput.value = transcript;
+
+              // If the result is final, process the command
+              if (event.results[event.results.length - 1].isFinal) {
+                console.log("Final command received:", transcript);
+
+                // Check if the user said "stop"
+                if (transcript.toLowerCase().includes("stop")) {
+                  stopListening();
+                  return;
+                }
+
+                // Add user message to chat
+                addMessage(transcript, "user");
+
+                // Process the command
+                processSpeech(transcript);
+
+                // Clear the input field
+                textInput.value = "";
+              }
+            };
+
+            recognition.onend = function () {
+              if (isListening) {
+                console.log("Restarting recognition...");
+                recognition.start(); // Restart recognition if still listening
+              }
+            };
+
+            recognition.onerror = function (event) {
+              console.error("Speech recognition error:", event.error);
+              listeningText.textContent = "Error occurred. Try again.";
+              stopListening();
+            };
+          }
+
+          function stopListening() {
+            isListening = false;
+            listeningOverlay.classList.remove("active");
+            listeningText.textContent = "Microphone off";
+
+            if (recognition) {
+              recognition.onend = null; // Prevent automatic restart
+              recognition.stop();
+            }
+          }
+
+          async function processSpeech(command) {
+            try {
+              console.log("Sending command to backend:", command);
+              const response = await fetch(
+                "http://localhost:5000/api/process_command",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ command: command }),
+                }
+              );
+
+              if (!response.ok) {
+                throw new Error("Network response was not ok");
+              }
+
+              const data = await response.json();
+              const assistantResponse = data.response;
+              console.log("Assistant response:", assistantResponse);
+
+              // Add assistant response to chat
+              addMessage(assistantResponse, "ai");
+
+              // Speak the response
+              speakResponse(assistantResponse);
+            } catch (error) {
+              console.error("Error:", error);
+              addMessage("Sorry, I couldn't connect to the assistant.", "ai");
+              speakResponse("Sorry, I couldn't connect to the assistant.");
+            }
+          }
+
+          function speakResponse(text) {
+            if ("speechSynthesis" in window) {
+              speechSynthesis.cancel();
+
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.rate = 0.9;
+              utterance.pitch = 1.1;
+
+              // Wait for voices to load
+              const voiceCheck = setInterval(() => {
+                const voices = speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                  clearInterval(voiceCheck);
+                  const femaleVoice = voices.find(
+                    (v) =>
+                      v.name.toLowerCase().includes("female") ||
+                      v.name.toLowerCase().includes("woman") ||
+                      v.name.includes("Zira") || // Windows female voice
+                      v.name.includes("Google UK English Female") ||
+                      v.name.includes("Samantha") // macOS female voice
+                  );
+
+                  if (femaleVoice) {
+                    utterance.voice = femaleVoice;
+                    speechSynthesis.speak(utterance);
+                  } else {
+                    // Fallback to first available voice
+                    utterance.voice = voices[0];
+                    speechSynthesis.speak(utterance);
+                  }
+                }
+              }, 100);
+            }
+          }
+
+          function addMessage(text, sender) {
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message");
+            messageDiv.classList.add(
+              sender === "user" ? "user-message" : "ai-message"
+            );
+            messageDiv.textContent = text;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight; // Scroll to the bottom
+          }
+
+          // Add event listeners to suggestion chips
+          suggestionChips.forEach((chip) => {
+            chip.addEventListener("click", function () {
+              const command = chip.textContent.trim();
+              console.log("Suggestion clicked:", command);
+
+              // Add user message to chat
+              addMessage(command, "user");
+
+              // Process the command
+              processSpeech(command);
+            });
+          });
+        } else {
+          console.error("SpeechRecognition is not supported in this browser.");
+        }
+      });
+    </script>
+  </body>
+</html>
